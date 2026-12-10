@@ -260,9 +260,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 .retry:hover{background:var(--accent-deep)}
 .media img,.lb img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .media .shield,.lb-img-wrap .shield{position:absolute;inset:0;z-index:2;background:transparent}
-.media .zoom-btn{position:absolute;inset:auto;right:10px;bottom:10px;z-index:4;width:auto;height:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.28);background:rgba(13,27,32,.76);color:#fff;font:inherit;font-size:12px;font-weight:500;line-height:1;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s,border-color .15s,color .15s}
+.media .zoom-btn{position:absolute;inset:auto;right:10px;bottom:10px;z-index:4;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(255,255,255,.28);background:rgba(13,27,32,.76);color:#fff;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s,border-color .15s,color .15s}
 .media .zoom-btn:hover{background:rgba(13,27,32,.94);border-color:var(--accent);color:var(--accent)}
-.media .zoom-btn svg{width:13px;height:13px;flex:none}
+.media .zoom-btn svg{width:15px;height:15px;flex:none}
 .media.playing .zoom-btn{bottom:auto;top:10px}
 .lb{position:fixed;inset:0;z-index:70;background:rgba(5,10,14,.88);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px)}
 .lb[hidden]{display:none}
@@ -285,7 +285,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 .lb-x{position:fixed;top:16px;right:18px;z-index:72;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1}
 .lb-ctrl button:hover,.lb-x:hover{border-color:var(--accent);color:var(--accent)}
 .lb-stage .err{color:#fff;font-size:14px;padding:36px 20px;text-align:center;background:#000}
-@media(max-width:640px){.lb{padding:14px}.lb-bar{font-size:12px;gap:8px}.lb-ctrl button{width:30px;height:30px;font-size:17px}.lb-x{top:10px;right:10px;width:34px;height:34px;font-size:20px}.media .zoom-btn{right:7px;bottom:7px;padding:4px 8px;font-size:11px;gap:4px}.media .zoom-btn svg{width:11.5px;height:11.5px}.media.playing .zoom-btn{bottom:auto;top:7px}}
+@media(max-width:640px){.lb{padding:14px}.lb-bar{font-size:12px;gap:8px}.lb-ctrl button{width:30px;height:30px;font-size:17px}.lb-x{top:10px;right:10px;width:34px;height:34px;font-size:20px}.media .zoom-btn{right:7px;bottom:7px;width:26px;height:26px;border-radius:6px}.media .zoom-btn svg{width:13px;height:13px}.media.playing .zoom-btn{bottom:auto;top:7px}}
 @media print{.zoom-btn,.lb{display:none!important}}
 </style>
 </head>
@@ -328,7 +328,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     b.className = 'zoom-btn';
     b.setAttribute('aria-label', '크게보기');
     b.title = '크게보기';
-    b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4.5 4.5M6 14H2v-4M2 14l4.5-4.5"/></svg><span>크게보기</span>';
+    b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4.5 4.5M6 14H2v-4M2 14l4.5-4.5"/></svg>';
     b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
     return b;
   }
