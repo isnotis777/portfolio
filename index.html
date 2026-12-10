@@ -102,7 +102,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 .tabs .pb{margin-left:auto;align-self:center;font-size:13px;font-weight:500;padding:5px 12px;border:1px solid rgba(255,255,255,.28);border-radius:6px;background:none;color:var(--on-ink-muted)}.tabs .pb:hover{border-color:var(--accent);color:#fff}
 .tabs a.pb{text-decoration:none;font-family:inherit;line-height:1.2}.tabs .dl{color:#fff;border-color:var(--accent)}.tabs .dl+.pb{margin-left:8px}.tabs .dl:hover{background:var(--accent);color:var(--ink)}
 .tabs #pr{margin-left:auto}.tabs #pr+.dl{margin-left:8px}.tabs .pb+.pb{margin-left:8px}.tabs .dl+.pb{margin-left:8px}
-@page{margin:10mm}@media print{body{zoom:.5;padding-bottom:0;background:#fff}.top{position:static!important}.ctl,.pb,.tabs,.vw,.gal,footer,.tip2{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid}.yr>summary::before{display:none}}
+@page{margin:10mm}@media print{body{zoom:.5;padding-bottom:0;background:#fff}.top{position:static!important}.ctl,.pb,.tabs,.vw,footer,.tip2,.gal .pg{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid}.card.has-media{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)!important;gap:0 24px!important}.media{margin-bottom:0!important}.nav{margin-top:6px}.nav .cap:empty{display:none}.yr>summary::before{display:none}}
 .grid.cards .card h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;overflow:visible}.grid.cards .badge{margin:0;vertical-align:baseline;white-space:nowrap;flex:none}.grid.cards .info{min-width:0}
 .ctl{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
 .grid.hl .card:not(.dark){display:none}
@@ -371,10 +371,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
   }
 
   function initGal(g) {
-    var vids = JSON.parse(g.dataset.vids), i = 0, m = g.querySelector('.media'), lab = g.querySelector('.pg span'), cap = g.querySelector('.cap');
+    var vids = JSON.parse(g.dataset.vids), i = 0, loaded = false, m = g.querySelector('.media'), lab = g.querySelector('.pg span'), cap = g.querySelector('.cap');
     var pgEl = g.querySelector('.pg'), nvEl = g.querySelector('.nav');
     if (vids.length < 2) { if (pgEl) pgEl.style.display = 'none'; if (!vids[0].t && nvEl) nvEl.remove(); }
     function show() {
+      loaded = true;
       var v = vids[i];
       if (v.k === 'img') {
         m.innerHTML = '';
@@ -413,10 +414,20 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
         new Image().src = w.k === 'img' ? 'https://lh3.googleusercontent.com/d/' + w.id + '=w1000' : 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg';
       });
     }
+    var io = null;
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); show(); warm(); } }, { rootMargin: '400px' });
+      io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); if (!loaded) show(); warm(); } }, { rootMargin: '400px' });
       io.observe(g);
     } else { show(); }
+    g._showFirst = function () {
+      var prev = i;
+      if (io) io.disconnect();
+      if (!loaded || i !== 0 || m.querySelector('iframe')) { i = 0; show(); }
+      return prev;
+    };
+    g._showAt = function (idx) {
+      if (idx !== i) { i = idx; show(); }
+    };
     [p, n].forEach(function (b) { if (b) b.addEventListener('click', warm); });
   }
 
@@ -624,21 +635,51 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
       }
     }
 
-    var prBtn = document.getElementById('pr'), st = [];
+    var prBtn = document.getElementById('pr'), st = [], galSt = [];
     if (prBtn) {
       var hlWas = false, vwWas = null, prepped = false;
       function prep() {
         if (prepped) return; prepped = true;
-        st = [];
+        st = []; galSt = [];
         hlWas = !!hl && hl.classList.contains('on'); if (hlWas) hl.click();
         var vb = [].slice.call(document.querySelectorAll('.vw button[data-v]')), cur = vb.filter(function (x) { return x.classList.contains('on'); })[0], ls = vb.filter(function (x) { return x.dataset.v !== 'grid' && x.dataset.v !== 'timeline'; })[0];
         vwWas = null; if (cur && ls && cur !== ls) { vwWas = cur; ls.click(); }
         document.querySelectorAll('.panel').forEach(function (p) { st.push([p, 'hidden', p.hidden]); p.hidden = false; });
         document.querySelectorAll('details').forEach(function (el) { st.push([el, 'open', el.open]); el.open = true; });
+        document.querySelectorAll('#projects .gal').forEach(function (g) { if (g._showFirst) galSt.push([g, g._showFirst()]); });
       }
-      prBtn.onclick = function () { prep(); window.print(); };
+      function waitPreviewImages() {
+        var imgs = [].slice.call(document.querySelectorAll('#projects .gal .media img'));
+        var waits = imgs.map(function (im) {
+          if (im.complete) return Promise.resolve();
+          return new Promise(function (res) {
+            var done = function () { im.removeEventListener('load', done); im.removeEventListener('error', done); res(); };
+            im.addEventListener('load', done);
+            im.addEventListener('error', done);
+          });
+        });
+        return Promise.race([
+          Promise.all(waits),
+          new Promise(function (res) { setTimeout(res, 3500); })
+        ]);
+      }
+      prBtn.onclick = function () {
+        var orig = prBtn.textContent;
+        prBtn.disabled = true; prBtn.textContent = '준비 중…';
+        prep();
+        waitPreviewImages().then(function () {
+          prBtn.disabled = false; prBtn.textContent = orig;
+          window.print();
+        });
+      };
       window.onbeforeprint = prep;
-      window.onafterprint = function () { prepped = false; st.forEach(function (x) { x[0][x[1]] = x[2]; }); if (vwWas) vwWas.click(); if (hlWas && hl && !hl.classList.contains('on')) hl.click(); };
+      window.onafterprint = function () {
+        prepped = false;
+        galSt.forEach(function (x) { if (x[0]._showAt) x[0]._showAt(x[1]); });
+        st.forEach(function (x) { x[0][x[1]] = x[2]; });
+        if (vwWas) vwWas.click();
+        if (hlWas && hl && !hl.classList.contains('on')) hl.click();
+      };
     }
   }
 
