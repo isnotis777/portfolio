@@ -258,6 +258,35 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 @keyframes sp{to{transform:rotate(360deg)}}
 .retry{font:inherit;font-size:14px;padding:8px 18px;border:1px solid var(--accent-deep);background:var(--ink);color:#fff;border-radius:6px;cursor:pointer}
 .retry:hover{background:var(--accent-deep)}
+.media img,.lb img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.media .shield,.lb-img-wrap .shield{position:absolute;inset:0;z-index:2;background:transparent}
+.media .zoom-btn{position:absolute;inset:auto;right:10px;bottom:10px;z-index:4;width:auto;height:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.28);background:rgba(13,27,32,.76);color:#fff;font:inherit;font-size:12px;font-weight:500;line-height:1;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s,border-color .15s,color .15s}
+.media .zoom-btn:hover{background:rgba(13,27,32,.94);border-color:var(--accent);color:var(--accent)}
+.media .zoom-btn svg{width:13px;height:13px;flex:none}
+.media.playing .zoom-btn{bottom:auto;top:10px}
+.lb{position:fixed;inset:0;z-index:70;background:rgba(5,10,14,.88);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px)}
+.lb[hidden]{display:none}
+.lb-box{position:relative;width:min(1280px,96vw);max-height:94vh;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lb-stage{position:relative;display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.lb-stage.is-img{max-width:100%;max-height:calc(94vh - 56px);background:transparent;cursor:zoom-in}
+.lb-img-wrap{position:relative;display:inline-block;line-height:0}
+.lb-stage.is-img img{display:block;max-width:min(1280px,96vw);max-height:calc(94vh - 56px);width:auto;height:auto;object-fit:contain;border-radius:8px;background:#000}
+.lb-stage.is-img.zoomed{width:min(1280px,96vw);max-height:calc(94vh - 56px);overflow:auto;display:block;text-align:center;cursor:zoom-out;background:#000}
+.lb-stage.is-img.zoomed .lb-img-wrap{width:100%}
+.lb-stage.is-img.zoomed img{max-width:none;max-height:none;width:100%;height:auto;border-radius:0}
+.lb-stage.is-vid{background:#000;aspect-ratio:16/9;max-height:calc(94vh - 56px);width:min(1280px,96vw,calc((94vh - 56px) * 16 / 9))}
+.lb-stage.is-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lb-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;color:#e8f1f0;font-size:14px}
+.lb-cap{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-ctrl{display:flex;align-items:center;gap:10px;flex:none}
+.lb-ctrl span{font-family:var(--mono);font-size:13px;color:var(--on-ink-muted)}
+.lb-ctrl button,.lb-x{border:1px solid rgba(255,255,255,.28);background:rgba(13,27,32,.82);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s}
+.lb-ctrl button{width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1}
+.lb-x{position:fixed;top:16px;right:18px;z-index:72;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1}
+.lb-ctrl button:hover,.lb-x:hover{border-color:var(--accent);color:var(--accent)}
+.lb-stage .err{color:#fff;font-size:14px;padding:36px 20px;text-align:center;background:#000}
+@media(max-width:640px){.lb{padding:14px}.lb-bar{font-size:12px;gap:8px}.lb-ctrl button{width:30px;height:30px;font-size:17px}.lb-x{top:10px;right:10px;width:34px;height:34px;font-size:20px}.media .zoom-btn{right:7px;bottom:7px;padding:4px 8px;font-size:11px;gap:4px}.media .zoom-btn svg{width:11.5px;height:11.5px}.media.playing .zoom-btn{bottom:auto;top:7px}}
+@media print{.zoom-btn,.lb{display:none!important}}
 </style>
 </head>
 <body>
@@ -268,6 +297,41 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 (function () {
   var API_URL = 'https://script.google.com/macros/s/AKfycbwK4uoQlX15BQV7D9rp_oH31d4Nrsv7fqsDs0Nu3S53Wms-BKf-MF8sT8doytK35A6OJg/exec?format=json';
   var app = document.getElementById('app');
+  var openLB = null;
+
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.media, .lb, img, video')) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('dragstart', function (e) {
+    if (e.target && (e.target.tagName === 'IMG' || (e.target.closest && e.target.closest('.media, .lb')))) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+    }
+  });
+
+  function makeShield() {
+    var s = document.createElement('div');
+    s.className = 'shield';
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+  }
+
+  function makeZoomBtn(fn) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'zoom-btn';
+    b.setAttribute('aria-label', '크게보기');
+    b.title = '크게보기';
+    b.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M14 2l-4.5 4.5M6 14H2v-4M2 14l4.5-4.5"/></svg><span>크게보기</span>';
+    b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+    return b;
+  }
 
   function esc(v) {
     return String(v == null ? '' : v)
@@ -421,6 +485,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 
     h.push('<footer id="contact"><div class="in"><p>' + esc(d.p.note) + '</p></div></footer>');
     h.push('<div id="mdl" class="mdl" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="프로젝트 상세"><button type="button" class="mx" aria-label="닫기">×</button><div id="mbody"></div></div></div>');
+    h.push('<div id="lb" class="lb" hidden><button type="button" class="lb-x" aria-label="크게보기 닫기">×</button><div class="lb-box" role="dialog" aria-modal="true" aria-label="미디어 크게보기"><div class="lb-stage"></div><div class="lb-bar"><b class="lb-cap"></b><div class="lb-ctrl"><button type="button" class="lb-prev" aria-label="이전">‹</button><span class="lb-pg"></span><button type="button" class="lb-next" aria-label="다음">›</button></div></div></div></div>');
     return h.join('');
   }
 
@@ -431,11 +496,13 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     function show() {
       loaded = true;
       var v = vids[i];
+      m.classList.remove('playing');
       if (v.k === 'img') {
         m.innerHTML = '';
         var im = document.createElement('img');
         im.className = 'pic'; im.alt = v.t || '';
         im.decoding = 'async';
+        im.draggable = false;
         var tried = 0;
         im.src = 'https://lh3.googleusercontent.com/d/' + v.id + '=w1000';
         im.onerror = function () {
@@ -443,18 +510,24 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
           m.innerHTML = '<div class="err">이미지를 불러오지 못했습니다. Drive 공유를 링크가 있는 모든 사용자로 설정했는지 확인하세요.</div>';
         };
         m.appendChild(im);
+        m.appendChild(makeShield());
+        m.appendChild(makeZoomBtn(function () { if (openLB) openLB(vids, i); }));
         if (lab) lab.textContent = (i + 1) + ' / ' + vids.length;
         if (cap) cap.textContent = v.t || '';
         return;
       }
-      m.innerHTML = '<button type="button" aria-label="영상 재생"><img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt=""><span class="play"></span></button>';
-      m.querySelector('button').addEventListener('click', function () {
+      m.innerHTML = '<button type="button" class="play-btn" aria-label="영상 재생"><img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" draggable="false"><span class="play"></span></button>';
+      m.querySelector('.play-btn').addEventListener('click', function () {
         var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0&start=' + v.start;
+        f.src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&start=' + (v.start || 0);
         f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
         f.allowFullscreen = true; f.title = '프로젝트 영상';
-        m.innerHTML = ''; m.appendChild(f);
+        m.innerHTML = '';
+        m.classList.add('playing');
+        m.appendChild(f);
+        m.appendChild(makeZoomBtn(function () { show(); if (openLB) openLB(vids, i); }));
       });
+      m.appendChild(makeZoomBtn(function () { if (openLB) openLB(vids, i); }));
       if (lab) lab.textContent = (i + 1) + ' / ' + vids.length;
       if (cap) cap.textContent = v.t || '';
     }
@@ -700,7 +773,73 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
       if (jb) { e.stopPropagation(); jumpTo(jb.dataset.jump); return; }
       if (e.target === mdl || e.target.closest('.mx')) closeM();
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mdl.hidden) closeM(); });
+    var lb = document.getElementById('lb'), lbBox = lb.querySelector('.lb-box'), lbStage = lb.querySelector('.lb-stage'), lbCap = lb.querySelector('.lb-cap'), lbCtrl = lb.querySelector('.lb-ctrl'), lbPg = lb.querySelector('.lb-pg'), lbPrev = lb.querySelector('.lb-prev'), lbNext = lb.querySelector('.lb-next'), lbList = [], lbIdx = 0;
+    function renderLB() {
+      var v = lbList[lbIdx];
+      if (!v) return;
+      lbStage.innerHTML = '';
+      if (v.k === 'img') {
+        lbStage.className = 'lb-stage is-img';
+        var wrap = document.createElement('div');
+        wrap.className = 'lb-img-wrap';
+        var im = document.createElement('img');
+        im.alt = v.t || '';
+        im.decoding = 'async';
+        im.draggable = false;
+        var tried = 0;
+        im.src = 'https://lh3.googleusercontent.com/d/' + v.id + '=w2000';
+        im.onerror = function () {
+          if (!tried) { tried = 1; im.src = 'https://drive.google.com/thumbnail?id=' + v.id + '&sz=w2000'; return; }
+          lbStage.innerHTML = '<div class="err">이미지를 불러오지 못했습니다.</div>';
+        };
+        wrap.appendChild(im);
+        wrap.appendChild(makeShield());
+        lbStage.appendChild(wrap);
+      } else {
+        lbStage.className = 'lb-stage is-vid';
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&start=' + (v.start || 0);
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        f.title = v.t || '프로젝트 영상';
+        lbStage.appendChild(f);
+      }
+      lbCap.textContent = v.t || '';
+      lbPg.textContent = (lbIdx + 1) + ' / ' + lbList.length;
+      lbCtrl.style.display = lbList.length > 1 ? '' : 'none';
+    }
+    function closeLB() {
+      lb.hidden = true;
+      lbStage.innerHTML = '';
+      lbStage.className = 'lb-stage';
+      if (mdl.hidden) document.body.style.overflow = '';
+    }
+    openLB = function (list, idx) {
+      if (!list || !list.length) return;
+      lbList = list;
+      lbIdx = Math.max(0, Math.min(idx || 0, list.length - 1));
+      renderLB();
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+      lb.querySelector('.lb-x').focus();
+    };
+    lbPrev.addEventListener('click', function () { lbIdx = (lbIdx + lbList.length - 1) % lbList.length; renderLB(); });
+    lbNext.addEventListener('click', function () { lbIdx = (lbIdx + 1) % lbList.length; renderLB(); });
+    lbStage.addEventListener('click', function () {
+      if (lbStage.classList.contains('is-img')) lbStage.classList.toggle('zoomed');
+    });
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target === lbBox || e.target.closest('.lb-x')) closeLB();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.hidden) {
+        if (e.key === 'Escape') { closeLB(); return; }
+        if (lbList.length > 1 && e.key === 'ArrowLeft') { lbIdx = (lbIdx + lbList.length - 1) % lbList.length; renderLB(); return; }
+        if (lbList.length > 1 && e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % lbList.length; renderLB(); return; }
+        return;
+      }
+      if (e.key === 'Escape' && !mdl.hidden) closeM();
+    });
     grid.querySelectorAll('.card').forEach(function (c) { c.tabIndex = 0; });
     hl.onclick = function () {
       on = !on; grid.classList.toggle('hl', on); hl.classList.toggle('on', on); hl.setAttribute('aria-pressed', on);
