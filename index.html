@@ -102,7 +102,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 .tabs .pb{margin-left:auto;align-self:center;font-size:13px;font-weight:500;padding:5px 12px;border:1px solid rgba(255,255,255,.28);border-radius:6px;background:none;color:var(--on-ink-muted)}.tabs .pb:hover{border-color:var(--accent);color:#fff}
 .tabs a.pb{text-decoration:none;font-family:inherit;line-height:1.2}.tabs .dl{color:#fff;border-color:var(--accent)}.tabs .dl+.pb{margin-left:8px}.tabs .dl:hover{background:var(--accent);color:var(--ink)}
 .tabs #pr{margin-left:auto}.tabs #pr+.dl{margin-left:8px}.tabs .pb+.pb{margin-left:8px}.tabs .dl+.pb{margin-left:8px}
-@page{margin:10mm}@media print{body{zoom:.5;padding-bottom:0;background:#fff}.top{position:static!important}.ctl,.pb,.tabs,.vw,footer,.tip2,.gal .pg{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid}.card.has-media{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)!important;gap:0 24px!important}.media{margin-bottom:0!important}.nav{margin-top:6px}.nav .cap:empty{display:none}.yr>summary::before{display:none}}
+.print-title{display:none}
+@page{margin:10mm}@media print{body{zoom:.5;padding-bottom:0;background:#fff}.top{position:static!important}.ctl,.pb,.tabs,.vw,footer,.tip2,.gal .pg{display:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{break-inside:avoid}.card.has-media{grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr)!important;gap:0 24px!important}.media{margin-bottom:0!important}.nav{margin-top:6px}.nav .cap:empty{display:none}.yr>summary::before{display:none}.print-title{display:block;font-size:28px;font-weight:700;color:var(--ink);margin:28px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--accent);break-after:avoid}#about .print-title{margin-top:12px}#projects,#stack.band{padding-top:16px!important}}
 .grid.cards .card h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;overflow:visible}.grid.cards .badge{margin:0;vertical-align:baseline;white-space:nowrap;flex:none}.grid.cards .info{min-width:0}
 .ctl{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
 .grid.hl .card:not(.dark){display:none}
@@ -298,7 +299,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 
     h.push('<main>');
     if (d.bio && d.bio.has) {
-      h.push('<section id="about" class="panel"><div class="in"><div class="grid">');
+      h.push('<section id="about" class="panel"><div class="in"><h2 class="print-title">자기소개</h2><div class="grid">');
       if (d.bio.intro) h.push('<article class="card"><div class="info"><h3>소개</h3><p class="intro">' + esc(d.bio.intro) + '</p></div></article>');
       if (d.bio.info && d.bio.info.length) {
         h.push('<article class="card"><div class="info"><h3>기본 정보</h3><dl class="kv">');
@@ -320,7 +321,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
       h.push('</div></div></section>');
     }
 
-    h.push('<section id="projects" class="panel"' + (d.bio && d.bio.has ? ' hidden' : '') + '><div class="in">');
+    h.push('<section id="projects" class="panel"' + (d.bio && d.bio.has ? ' hidden' : '') + '><div class="in"><h2 class="print-title">프로젝트</h2>');
     h.push('<div class="sec-head"><div class="ctl"><div class="vw"><button type="button" id="hl" aria-pressed="false" title="강조(dark)로 표시한 대표 프로젝트만 보기">★ 하이라이트</button></div><div class="vw icons" role="group" aria-label="보기 방식"><button type="button" class="on" data-v="list" aria-label="목록 보기" title="목록 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><button type="button" data-v="grid" aria-label="카드 보기" title="카드 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button type="button" data-v="timeline" aria-label="타임라인 보기" title="타임라인 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M4.5 4.5v3.5M10.5 8v3.5"/><circle cx="4.5" cy="3.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="10.5" cy="12.5" r="1.4" fill="currentColor" stroke="none"/></svg></button></div></div></div>');
     h.push('<div class="grid">');
     (d.groups || []).forEach(function (g, gi) {
@@ -359,7 +360,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     });
     h.push('</div></div></section>');
 
-    h.push('<section class="band panel" id="stack" hidden><div class="in"><div class="stack">');
+    h.push('<section class="band panel" id="stack" hidden><div class="in"><h2 class="print-title">기술 스택</h2><div class="stack">');
     (d.stack || []).forEach(function (s) {
       h.push('<div><h3>' + esc(s.k) + '</h3><p>' + (s.lines || []).map(esc).join('<br>') + '</p></div>');
     });
