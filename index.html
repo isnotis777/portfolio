@@ -231,6 +231,28 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
   footer{font-size:10px;padding:4px 0}
   body{padding-bottom:24px}
 }
+.rel{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:6px}
+.dark .rel{border-top-color:rgba(255,255,255,.16)}
+.rel .rl{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.03em}
+.dark .rel .rl{color:var(--on-ink-muted)}
+.rel .rc{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.rel .ra{font-size:12px;color:var(--muted);opacity:.7}
+.dark .rel .ra{color:var(--on-ink-muted)}
+.rel .rb2{font:inherit;font-size:12px;line-height:1.3;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--text);cursor:pointer;transition:border-color .15s,background .15s}
+.rel .rb2:hover{border-color:var(--accent);color:var(--accent-deep)}
+.rel .rb2.cur{cursor:default;font-weight:600;background:color-mix(in srgb,var(--accent) 16%,#fff);border-color:var(--accent);color:var(--accent-deep)}
+.dark .rel .rb2{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22);color:var(--on-ink)}
+.dark .rel .rb2:hover{border-color:var(--accent);color:var(--accent)}
+.dark .rel .rb2.cur{background:color-mix(in srgb,var(--accent) 24%,transparent);border-color:var(--accent);color:var(--accent)}
+.sbadge{display:none;font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,#fff);color:var(--accent-deep);margin-left:6px;vertical-align:1px}
+.dark .sbadge{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.grid.timeline .rel{display:none}
+.grid.timeline .sbadge{display:inline-block}
+.grid.timeline .card.rel-hi{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent)}
+.tlr .rb.rel-hi{opacity:1;outline:1.5px dashed var(--accent-deep);outline-offset:1px}
+.card.flash{animation:fl 1.4s ease}
+@keyframes fl{0%{box-shadow:0 0 0 4px var(--accent)}70%{box-shadow:0 0 0 4px var(--accent)}100%{box-shadow:none}}
+@media(max-width:640px){.rel{margin-top:10px;padding-top:8px;gap:4px}.rel .rl{font-size:10px}.rel .rb2{font-size:10.5px;padding:2px 7px}.rel .ra{font-size:10px}}
 .loader{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-size:15px;text-align:center;padding:32px}
 .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -323,16 +345,38 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 
     h.push('<section id="projects" class="panel"' + (d.bio && d.bio.has ? ' hidden' : '') + '><div class="in"><h2 class="print-title">프로젝트</h2>');
     h.push('<div class="sec-head"><div class="ctl"><div class="vw"><button type="button" id="hl" aria-pressed="false" title="강조(dark)로 표시한 대표 프로젝트만 보기">★ 하이라이트</button></div><div class="vw icons" role="group" aria-label="보기 방식"><button type="button" class="on" data-v="list" aria-label="목록 보기" title="목록 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><button type="button" data-v="grid" aria-label="카드 보기" title="카드 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button type="button" data-v="timeline" aria-label="타임라인 보기" title="타임라인 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M4.5 4.5v3.5M10.5 8v3.5"/><circle cx="4.5" cy="3.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="10.5" cy="12.5" r="1.4" fill="currentColor" stroke="none"/></svg></button></div></div></div>');
+    var pid = 0, seriesMap = {};
+    function sKey(period) {
+      var n = [], m, re = /(\d{4})(?:\.(\d{1,2}))?/g;
+      while ((m = re.exec(String(period || '')))) n.push([+m[1], +m[2] || 0]);
+      var sy = n.length ? n[0][0] : 9999;
+      var l = n.length ? n[n.length - 1] : [0, 0];
+      var ev = /현재/.test(String(period || '')) ? 999999 : (l[0] * 100 + (l[1] || 12));
+      return [sy, ev];
+    }
+    (d.groups || []).forEach(function (g) {
+      g.items.forEach(function (p) {
+        p._pid = 'p' + (pid++);
+        if (p.series) (seriesMap[p.series] || (seriesMap[p.series] = [])).push(p);
+      });
+    });
+    Object.keys(seriesMap).forEach(function (k) {
+      seriesMap[k].sort(function (a, b) {
+        var x = sKey(a.period), y = sKey(b.period);
+        return (x[0] - y[0]) || (x[1] - y[1]);
+      });
+    });
     h.push('<div class="grid">');
     (d.groups || []).forEach(function (g, gi) {
       h.push('<details class="yr"' + (gi === 0 ? ' open' : '') + '><summary><b>' + esc(g.yr === '현재' ? '현재 진행 중' : g.yr) + '</b><span>' + g.items.length + '개</span></summary><div class="yb">');
       g.items.forEach(function (p) {
         var cls = 'card' + (p.wide ? ' wide' : '') + (p.dark ? ' dark' : '') + (p.vids && p.vids.length ? ' has-media' : '');
-        h.push('<article class="' + cls + '">');
+        var sibs = p.series && seriesMap[p.series] && seriesMap[p.series].length > 1 ? seriesMap[p.series] : null;
+        h.push('<article class="' + cls + '" data-pid="' + p._pid + '"' + (sibs ? ' data-series="' + esc(p.series) + '"' : '') + '>');
         if (p.vids && p.vids.length) {
           h.push('<div class="gal" data-vids="' + esc(JSON.stringify(p.vids)) + '"><div class="media"></div><div class="nav"><b class="cap"></b><div class="pg"><button type="button" class="prev" aria-label="이전 영상">‹</button><span></span><button type="button" class="next" aria-label="다음 영상">›</button></div></div></div>');
         }
-        h.push('<div class="info"><div class="when">' + esc(p.period) + '</div><h3>' + esc(p.title));
+        h.push('<div class="info"><div class="when">' + esc(p.period) + (sibs ? '<span class="sbadge">연계 · ' + esc(p.series) + '</span>' : '') + '</div><h3>' + esc(p.title));
         (p.badges || []).forEach(function (x) { h.push('<span class="badge">' + esc(x) + '</span>'); });
         h.push('</h3><p class="who">' + esc(p.sub) + '</p>');
         if (p.team || p.share) {
@@ -351,6 +395,15 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
         h.push('</ul><ul class="tags">');
         (p.tags || []).forEach(function (t) { h.push('<li>' + esc(t) + '</li>'); });
         h.push('</ul>');
+        if (sibs) {
+          h.push('<div class="rel"><span class="rl">연계 · ' + esc(p.series) + '</span><div class="rc">');
+          sibs.forEach(function (sp, idx) {
+            if (idx > 0) h.push('<span class="ra" aria-hidden="true">→</span>');
+            if (sp._pid === p._pid) h.push('<span class="rb2 cur" aria-current="true">' + esc(sp.title) + '</span>');
+            else h.push('<button type="button" class="rb2" data-jump="' + sp._pid + '" title="' + esc(sp.period + ' · ' + sp.title) + '">' + esc(sp.title) + '</button>');
+          });
+          h.push('</div></div>');
+        }
         if (p.video && (!p.vids || !p.vids.length)) {
           h.push('<a class="video" href="' + esc(p.video) + '" target="_blank" rel="noopener">' + esc(p.videoLabel || '영상 보기') + ' ↗</a>');
         }
@@ -586,8 +639,18 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
       });
     });
 
-    grid.addEventListener('mouseover', function (e) { var c = e.target.closest && e.target.closest('.card'); if (c && c._bar) { c._bar.classList.add('on'); c._cn.forEach(function (el) { el.classList.add('on'); }); } });
-    grid.addEventListener('mouseout', function (e) { var c = e.target.closest && e.target.closest('.card'); if (c && c._bar) { c._bar.classList.remove('on'); c._cn.forEach(function (el) { el.classList.remove('on'); }); } });
+    function setSeriesHi(card, active) {
+      var sr = card && card.dataset ? card.dataset.series : '';
+      if (!sr || !grid.classList.contains('timeline')) return;
+      grid.querySelectorAll('.card[data-series]').forEach(function (other) {
+        if (other !== card && other.dataset.series === sr) {
+          other.classList.toggle('rel-hi', active);
+          if (other._bar) other._bar.classList.toggle('rel-hi', active);
+        }
+      });
+    }
+    grid.addEventListener('mouseover', function (e) { var c = e.target.closest && e.target.closest('.card'); if (c && c._bar) { c._bar.classList.add('on'); c._cn.forEach(function (el) { el.classList.add('on'); }); setSeriesHi(c, true); } });
+    grid.addEventListener('mouseout', function (e) { var c = e.target.closest && e.target.closest('.card'); if (c && c._bar) { c._bar.classList.remove('on'); c._cn.forEach(function (el) { el.classList.remove('on'); }); setSeriesHi(c, false); } });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
     document.querySelectorAll('.vw button[data-v]').forEach(function (b) {
@@ -603,12 +666,27 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     function closeM() { mdl.hidden = true; mb.innerHTML = ''; document.body.style.overflow = ''; }
     function openM(c) {
       var k = c.cloneNode(true), g = k.querySelector('.gal');
-      k.removeAttribute('style'); k.removeAttribute('tabindex'); k.classList.remove('tu', 'td');
+      k.removeAttribute('style'); k.removeAttribute('tabindex'); k.classList.remove('tu', 'td', 'rel-hi', 'flash');
       mb.innerHTML = ''; mb.appendChild(k);
       if (g) { g.querySelector('.media').innerHTML = ''; initGal(g); }
       mdl.hidden = false; document.body.style.overflow = 'hidden'; mdl.querySelector('.mx').focus();
     }
+    function jumpTo(id) {
+      var target = grid.querySelector('.card[data-pid="' + id + '"]');
+      if (!target) return;
+      var inModal = !mdl.hidden;
+      var useModal = inModal || grid.classList.contains('cards') || grid.classList.contains('timeline') || (on && !target.classList.contains('dark'));
+      if (useModal) { openM(target); return; }
+      var det = target.closest('details.yr');
+      if (det) det.open = true;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('flash');
+      void target.offsetWidth;
+      target.classList.add('flash');
+    }
     grid.addEventListener('click', function (e) {
+      var jb = e.target.closest('button[data-jump]');
+      if (jb) { e.stopPropagation(); jumpTo(jb.dataset.jump); return; }
       if (!grid.classList.contains('cards') && !grid.classList.contains('timeline')) return;
       var c = e.target.closest('.card');
       if (c && !e.target.closest('a,button,.nav')) openM(c);
@@ -617,7 +695,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
       var c = e.target.classList && e.target.classList.contains('card') ? e.target : null;
       if (c && (e.key === 'Enter' || e.key === ' ') && (grid.classList.contains('cards') || grid.classList.contains('timeline'))) { e.preventDefault(); openM(c); }
     });
-    mdl.addEventListener('click', function (e) { if (e.target === mdl || e.target.closest('.mx')) closeM(); });
+    mdl.addEventListener('click', function (e) {
+      var jb = e.target.closest('button[data-jump]');
+      if (jb) { e.stopPropagation(); jumpTo(jb.dataset.jump); return; }
+      if (e.target === mdl || e.target.closest('.mx')) closeM();
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mdl.hidden) closeM(); });
     grid.querySelectorAll('.card').forEach(function (c) { c.tabIndex = 0; });
     hl.onclick = function () {
