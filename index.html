@@ -161,8 +161,75 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 .grid .card,.grid .card.has-media,.grid.cards .card,.grid.cards .card.has-media,.grid.timeline .card,.grid.timeline .card.has-media{padding:20px!important}
 .grid.timeline .card{z-index:2}.grid.timeline .tlr{z-index:1}
 .dark .nav{color:var(--on-ink-muted)}.dark .nav .cap{color:var(--on-ink)}
-.hero .head{flex-wrap:wrap;gap:10px 24px}.hero h1{font-size:clamp(30px,3.8vw,44px)}.ms{flex-wrap:wrap;gap:6px 20px}.tabs .in{flex-wrap:wrap}
+.hero .head{flex-wrap:wrap;gap:10px 24px}.hero h1{font-size:clamp(30px,3.8vw,44px)}.ms{flex-wrap:wrap;gap:6px 20px}
+.tabs .in{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.tab-nav{display:flex;align-items:center;gap:4px}
+.tab-act{display:flex;align-items:center;gap:8px;margin-left:auto}
+.tabs .tab-act #pr,.tabs .tab-act .pb{margin-left:0!important}
+#projects .sec-head{margin-bottom:14px}
+#projects .ctl{width:100%;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;margin-left:0}
+.vw.icons{gap:4px}
+.vw.icons button{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.vw.icons button svg{display:block;width:15px;height:15px}
 @media(max-width:1040px){.hero .head{flex-direction:column;align-items:flex-start;gap:8px}.meta{text-align:left}.ms{justify-content:flex-start;gap:4px 16px}.dv{white-space:normal}}
+@media(max-width:640px){
+  .in{padding:0 14px}
+  .hero .head{padding-top:8px;padding-bottom:8px;gap:4px}
+  .hero h1{font-size:22px}
+  .sub{font-size:10px;gap:1px 8px;margin-top:1px}
+  .ms{gap:2px 10px}
+  .ms em{font-size:14px;margin-right:3px}
+  .ms small,.ms span.has small::after{font-size:10px}
+  .dv{font-size:10px;margin-top:2px}
+  .tabs .in{flex-direction:column;align-items:stretch;gap:0}
+  .tab-act{order:1;width:100%;justify-content:flex-end;gap:6px;padding:5px 0 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .tab-nav{order:2;width:100%;gap:2px}
+  .tabs .tab-nav button{font-size:12.5px;padding:8px 11px;border-bottom-width:2px}
+  .tabs .tab-act .pb{font-size:11px;padding:3px 8px}
+  #about,#projects,#stack.band{padding-top:12px}
+  #about .grid,.yb{gap:11px;padding:10px 0 8px}
+  .grid{gap:6px}
+  .grid .card,.grid .card.has-media,.grid.cards .card,.grid.cards .card.has-media,.grid.timeline .card,.grid.timeline .card.has-media{padding:13px!important;border-top-width:3px;border-radius:8px}
+  .card h3,.grid.cards .card h3{font-size:15.5px;margin:5px 0 3px}
+  .intro{font-size:12.5px;line-height:1.55;margin-top:4px}
+  .kv{gap:4px 12px;font-size:12px}
+  .kv dt{font-size:11.5px}
+  .tot{font-size:11.5px;margin-left:8px}
+  .tl li{padding:7px 0;gap:2px;font-size:12px}
+  .tp{font-size:10.5px}
+  .tl em{font-size:11px;margin-left:6px}
+  .tl p{font-size:11.5px;line-height:1.5}
+  .tl p.nt{font-size:10.5px}
+  #projects .sec-head{margin-bottom:10px}
+  .vw button{font-size:11.5px;padding:4px 9px}
+  .vw.icons button{width:28px;height:28px;padding:0}
+  .vw.icons button svg{width:13.5px;height:13.5px}
+  .yr>summary{font-size:15.5px;padding:7px 2px;gap:8px}
+  .yr>summary::before{font-size:13px;width:11px}
+  .yr>summary span{font-size:11.5px}
+  .when{font-size:10.5px}
+  .badge{font-size:9.5px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+  .who{font-size:11.5px;margin-bottom:8px}
+  .ct{font-size:11px;gap:4px 12px;margin:-4px 0 8px}
+  .bar{width:50px;height:5px;margin-left:5px}
+  .card ul.pts{padding-left:14px;margin-bottom:10px}
+  .card ul.pts li{font-size:12px;line-height:1.5;margin:2px 0}
+  .tags{gap:4px}
+  .tags li{font-size:10px;padding:2px 7px}
+  .media{margin-bottom:8px;border-radius:6px}
+  .play{width:46px;height:46px;margin:-23px 0 0 -23px}
+  .play::after{left:18px;top:13px;border-left-width:14px;border-top-width:9px;border-bottom-width:9px}
+  .nav{margin-top:6px;gap:8px;font-size:11px}
+  .nav .cap{font-size:11.5px}
+  .nav button{width:25px;height:25px;font-size:15px}
+  .grid.cards .yb{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:11px}
+  #stack .stack{grid-template-columns:repeat(2,1fr);gap:10px}
+  #stack .stack div{padding:13px 14px;border-top-width:3px;border-radius:8px}
+  #stack .stack h3{font-size:10.5px;margin-bottom:6px}
+  #stack .stack p{font-size:12px;line-height:1.5}
+  footer{font-size:10px;padding:4px 0}
+  body{padding-bottom:24px}
+}
 .loader{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-size:15px;text-align:center;padding:32px}
 .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -219,14 +286,15 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     h.push('</div><div class="dv">' + esc((d.p.devices || []).join(' · ')) + '</div></div>');
     h.push('</div></header>');
 
-    h.push('<div class="tabs"><div class="in">');
+    h.push('<div class="tabs"><div class="in"><div class="tab-nav">');
     if (d.bio && d.bio.has) h.push('<button type="button" class="on" data-t="about">자기소개</button>');
     h.push('<button type="button" class="' + (d.bio && d.bio.has ? '' : 'on') + '" data-t="projects">프로젝트</button>');
     h.push('<button type="button" data-t="stack">기술 스택</button>');
+    h.push('</div><div class="tab-act">');
     h.push('<button type="button" class="pb" id="pr" title="전체 내용을 PDF로 저장(인쇄 창에서 PDF로 저장 선택)">PDF 저장</button>');
     if (d.resume) h.push('<a class="pb dl" href="' + esc(d.resume) + '" target="_blank" rel="noopener">이력서 PDF ↓</a>');
     if (d.pals && d.pals.length > 1) h.push('<button type="button" id="pc" class="pb" title="색상 팔레트 변경">색상 · <span>' + esc(d.pal ? d.pal.name : '') + '</span></button>');
-    h.push('</div></div></div>');
+    h.push('</div></div></div></div>');
 
     h.push('<main>');
     if (d.bio && d.bio.has) {
@@ -253,7 +321,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     }
 
     h.push('<section id="projects" class="panel"' + (d.bio && d.bio.has ? ' hidden' : '') + '><div class="in">');
-    h.push('<div class="sec-head"><p>' + esc(d.p.projectsNote) + '</p><div class="ctl"><div class="vw" role="group" aria-label="보기 방식"><button type="button" class="on" data-v="list">목록</button><button type="button" data-v="grid">카드</button><button type="button" data-v="timeline">타임라인</button></div><div class="vw"><button type="button" id="hl" aria-pressed="false" title="강조(dark)로 표시한 대표 프로젝트만 보기">★ 하이라이트</button></div></div></div>');
+    h.push('<div class="sec-head"><div class="ctl"><div class="vw"><button type="button" id="hl" aria-pressed="false" title="강조(dark)로 표시한 대표 프로젝트만 보기">★ 하이라이트</button></div><div class="vw icons" role="group" aria-label="보기 방식"><button type="button" class="on" data-v="list" aria-label="목록 보기" title="목록 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button><button type="button" data-v="grid" aria-label="카드 보기" title="카드 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button type="button" data-v="timeline" aria-label="타임라인 보기" title="타임라인 보기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M4.5 4.5v3.5M10.5 8v3.5"/><circle cx="4.5" cy="3.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="10.5" cy="12.5" r="1.4" fill="currentColor" stroke="none"/></svg></button></div></div></div>');
     h.push('<div class="grid">');
     (d.groups || []).forEach(function (g, gi) {
       h.push('<details class="yr"' + (gi === 0 ? ' open' : '') + '><summary><b>' + esc(g.yr === '현재' ? '현재 진행 중' : g.yr) + '</b><span>' + g.items.length + '개</span></summary><div class="yb">');
