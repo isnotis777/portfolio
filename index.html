@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0d1b20;--ink-2:#16282f;--paper:#f3f6f6;--card:#fff;--text:#11191c;--muted:#5a6a70;--line:#d6dfe0;--accent:#14b8a6;--accent-deep:#0b7a6e;--on-ink:#e8f1f0;--on-ink-muted:#8fa8a8;--font:"IBM Plex Sans KR","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;color-scheme:light}
+:root{--ink:#121417;--ink-2:#252729;--paper:#f8f9fa;--card:#fff;--text:#11191c;--muted:#5a6a70;--line:#d6dfe0;--accent:#f59e0b;--accent-deep:#b45309;--on-ink:#e8f1f0;--on-ink-muted:#8fa8a8;--font:"IBM Plex Sans KR","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
@@ -260,6 +260,18 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 @keyframes sp{to{transform:rotate(360deg)}}
 .retry{font:inherit;font-size:14px;padding:8px 18px;border:1px solid var(--accent-deep);background:var(--ink);color:#fff;border-radius:6px;cursor:pointer}
 .retry:hover{background:var(--accent-deep)}
+.sk,.skd{display:block;border-radius:6px;background-size:200% 100%;animation:sk 1.4s ease-in-out infinite}
+.sk{background-image:linear-gradient(90deg,#e7ecee 25%,#f3f6f7 50%,#e7ecee 75%)}
+.skd{background-image:linear-gradient(90deg,rgba(255,255,255,.08) 25%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.08) 75%)}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk,.skd{animation:none}}
+.sk-shell .tabs .tab-nav span{display:inline-block;font-size:15px;font-weight:600;padding:14px 22px;color:var(--on-ink-muted);border-bottom:3px solid transparent}
+.sk-shell .tabs .tab-nav span.on{color:#fff;border-bottom-color:var(--accent)}
+.sk-shell .sk-ms{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.sk-shell .sk-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.sk-shell .sk-row{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center}
+.sk-shell .sk-main{padding:20px 0 40px;display:flex;flex-direction:column;gap:16px}
+@media(max-width:640px){.sk-shell .tabs .tab-nav span{font-size:12.5px;padding:8px 11px;border-bottom-width:2px}.sk-shell .sk-ms{justify-content:flex-start;gap:8px}.sk-shell .sk-card{padding:13px;border-top-width:3px;border-radius:8px;gap:9px}.sk-shell .sk-row{grid-template-columns:76px 1fr;gap:10px}.sk-shell .sk-main{padding:12px 0 28px;gap:11px}}
 .media img,.lb img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .media .shield,.lb-img-wrap .shield{position:absolute;inset:0;z-index:2;background:transparent}
 .media .zoom-btn{position:absolute;inset:auto;right:10px;bottom:10px;z-index:4;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(255,255,255,.28);background:rgba(13,27,32,.76);color:#fff;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s,border-color .15s,color .15s}
@@ -295,7 +307,18 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 </head>
 <body>
 <div id="app">
-  <div class="loader"><div class="spin" aria-hidden="true"></div><p>포트폴리오를 불러오는 중입니다…</p></div>
+  <div class="sk-shell" aria-busy="true" aria-label="포트폴리오 불러오는 중">
+    <div class="top"><header class="hero"><div class="in head">
+      <div class="id"><h1>백인성 포트폴리오</h1><div class="sub"><span>BAEK IN-SEONG</span><span class="kk">UNITY DEVELOPER · XR / HEALTHCARE</span></div></div>
+      <div class="meta"><div class="sk-ms"><i class="skd" style="width:92px;height:20px"></i><i class="skd" style="width:108px;height:20px"></i><i class="skd" style="width:80px;height:20px"></i><i class="skd" style="width:82px;height:20px"></i></div><i class="skd" style="width:240px;max-width:100%;height:12px;margin:8px 0 0 auto"></i></div>
+    </div></header>
+    <div class="tabs"><div class="in"><div class="tab-nav"><span class="on">자기소개</span><span>프로젝트</span><span>기술 스택</span></div><div class="tab-act"><i class="skd" style="width:70px;height:26px"></i><i class="skd" style="width:130px;height:26px"></i></div></div></div></div>
+    <main class="in sk-main">
+      <div class="sk-card"><i class="sk" style="width:68px;height:22px"></i><i class="sk" style="width:94%;height:14px"></i><i class="sk" style="width:88%;height:14px"></i><i class="sk" style="width:72%;height:14px"></i></div>
+      <div class="sk-card"><i class="sk" style="width:96px;height:22px"></i><div class="sk-row"><i class="sk" style="height:13px"></i><i class="sk" style="width:45%;height:13px"></i></div><div class="sk-row"><i class="sk" style="height:13px"></i><i class="sk" style="width:55%;height:13px"></i></div><div class="sk-row"><i class="sk" style="height:13px"></i><i class="sk" style="width:40%;height:13px"></i></div></div>
+      <div class="sk-card"><i class="sk" style="width:84px;height:22px"></i><div class="sk-row"><i class="sk" style="height:14px"></i><i class="sk" style="width:78%;height:14px"></i></div><div class="sk-row"><i class="sk" style="height:14px"></i><i class="sk" style="width:68%;height:14px"></i></div><div class="sk-row"><i class="sk" style="height:14px"></i><i class="sk" style="width:74%;height:14px"></i></div></div>
+    </main>
+  </div>
 </div>
 <script>
 (function () {
@@ -1092,16 +1115,92 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     }
   }
 
+  var DATA_CACHE_KEY = 'portfolio_cache_v1';
+  var skeletonHTML = app.innerHTML;
+
+  function readCachedData() {
+    try {
+      var raw = localStorage.getItem(DATA_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.p ? { raw: raw, data: parsed } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeCachedData(raw) {
+    try { localStorage.setItem(DATA_CACHE_KEY, raw); } catch (e) {}
+  }
+
+  function isUserBusy() {
+    if (document.querySelector('.media.playing')) return true;
+    var m = document.getElementById('mdl');
+    var l = document.getElementById('lb');
+    return (m && !m.hidden) || (l && !l.hidden);
+  }
+
+  function captureUIState() {
+    var activeTab = document.querySelector('.tabs button[data-t].on');
+    var activeVw = document.querySelector('.vw button[data-v].on');
+    var hlBtn = document.getElementById('hl');
+    return {
+      tab: activeTab ? activeTab.dataset.t : null,
+      view: activeVw ? activeVw.dataset.v : null,
+      hl: !!(hlBtn && hlBtn.classList.contains('on')),
+      y: window.scrollY || 0
+    };
+  }
+
+  function restoreUIState(st) {
+    if (!st) return;
+    if (st.tab) {
+      var tb = document.querySelector('.tabs button[data-t="' + st.tab + '"]');
+      if (tb && !tb.classList.contains('on')) tb.click();
+    }
+    if (st.view && st.view !== 'list') {
+      var vb = document.querySelector('.vw button[data-v="' + st.view + '"]');
+      if (vb && !vb.classList.contains('on')) vb.click();
+    }
+    if (st.hl) {
+      var hb = document.getElementById('hl');
+      if (hb && !hb.classList.contains('on')) hb.click();
+    }
+    if (st.y > 0) window.scrollTo(0, st.y);
+  }
+
   function load() {
     if (window.__PORTFOLIO_DATA__) { render(window.__PORTFOLIO_DATA__); return; }
-    app.innerHTML = '<div class="loader"><div class="spin" aria-hidden="true"></div><p>포트폴리오를 불러오는 중입니다…</p></div>';
+    var cached = readCachedData();
+    var rendered = false;
+    if (cached) {
+      render(cached.data);
+      rendered = true;
+    } else {
+      app.innerHTML = skeletonHTML;
+    }
     fetch(API_URL, { redirect: 'follow' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       })
-      .then(render)
+      .then(function (fresh) {
+        var freshRaw = '';
+        try { freshRaw = JSON.stringify(fresh); } catch (e) {}
+        if (freshRaw) writeCachedData(freshRaw);
+        if (!rendered) {
+          render(fresh);
+          rendered = true;
+          return;
+        }
+        if (freshRaw && cached && freshRaw === cached.raw) return;
+        if (isUserBusy()) return;
+        var ui = captureUIState();
+        render(fresh);
+        restoreUIState(ui);
+      })
       .catch(function (err) {
+        if (rendered) return;
         app.innerHTML = '<div class="loader"><p>데이터를 불러오지 못했습니다. (' + esc(err && err.message ? err.message : '네트워크 오류') + ')</p><button type="button" class="retry" id="rt">다시 시도</button></div>';
         var rt = document.getElementById('rt');
         if (rt) rt.onclick = load;
