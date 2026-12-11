@@ -7,6 +7,8 @@
 <title>백인성 Unity 포트폴리오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#0d1b20;--ink-2:#16282f;--paper:#f3f6f6;--card:#fff;--text:#11191c;--muted:#5a6a70;--line:#d6dfe0;--accent:#14b8a6;--accent-deep:#0b7a6e;--on-ink:#e8f1f0;--on-ink-muted:#8fa8a8;--font:"IBM Plex Sans KR","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;color-scheme:light}
@@ -285,6 +287,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
 .lb-x{position:fixed;top:16px;right:18px;z-index:72;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1}
 .lb-ctrl button:hover,.lb-x:hover{border-color:var(--accent);color:var(--accent)}
 .lb-stage .err{color:#fff;font-size:14px;padding:36px 20px;text-align:center;background:#000}
+.lb-stage .lb-spin{position:absolute;left:50%;top:50%;margin:-17px 0 0 -17px;z-index:1;pointer-events:none}
+.lb-stage.is-img{min-width:120px;min-height:120px}
 @media(max-width:640px){.lb{padding:14px}.lb-bar{font-size:12px;gap:8px}.lb-ctrl button{width:30px;height:30px;font-size:17px}.lb-x{top:10px;right:10px;width:34px;height:34px;font-size:20px}.media .zoom-btn{right:7px;bottom:7px;width:26px;height:26px;border-radius:6px}.media .zoom-btn svg{width:13px;height:13px}.media.playing .zoom-btn{bottom:auto;top:7px}}
 @media print{.zoom-btn,.lb{display:none!important}}
 </style>
@@ -298,6 +302,120 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
   var API_URL = 'https://script.google.com/macros/s/AKfycbwK4uoQlX15BQV7D9rp_oH31d4Nrsv7fqsDs0Nu3S53Wms-BKf-MF8sT8doytK35A6OJg/exec?format=json';
   var app = document.getElementById('app');
   var openLB = null;
+  var imgCache = Object.create(null);
+  var imgQueued = Object.create(null);
+  var hiQ = [];
+  var bgQ = [];
+  var inflight = 0;
+  var MAX_PRELOAD = 3;
+
+  function imgUrl(id, w, fb) {
+    return fb
+      ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w
+      : 'https://lh3.googleusercontent.com/d/' + id + '=w' + w;
+  }
+
+  function ytThumb(id) {
+    return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+  }
+
+  function evictSW(url) {
+    if (!url || !('serviceWorker' in navigator)) return;
+    var ctrl = navigator.serviceWorker.controller;
+    if (ctrl) ctrl.postMessage({ type: 'EVICT', url: url });
+  }
+
+  function drainPreload() {
+    while (inflight < MAX_PRELOAD && (hiQ.length || bgQ.length)) {
+      var url = hiQ.length ? hiQ.shift() : bgQ.shift();
+      delete imgQueued[url];
+      if (imgCache[url]) continue;
+      inflight++;
+      (function (u) {
+        var im = new Image();
+        im.decoding = 'async';
+        var entry = { img: im, state: 'loading' };
+        imgCache[u] = entry;
+        function done(ok) {
+          entry.state = ok ? 'ready' : 'err';
+          if (!ok) evictSW(u);
+          inflight--;
+          drainPreload();
+        }
+        im.onload = function () {
+          if (im.decode) im.decode().catch(function () {}).then(function () { done(true); });
+          else done(true);
+        };
+        im.onerror = function () { done(false); };
+        im.src = u;
+      })(url);
+    }
+  }
+
+  function enqueueImg(url, urgent) {
+    if (!url) return;
+    if (imgCache[url]) return;
+    if (imgQueued[url]) {
+      if (urgent) {
+        var idx = bgQ.indexOf(url);
+        if (idx >= 0) { bgQ.splice(idx, 1); hiQ.push(url); }
+      }
+      return;
+    }
+    imgQueued[url] = true;
+    if (urgent) hiQ.push(url);
+    else bgQ.push(url);
+    drainPreload();
+  }
+
+  function waitSWReady(cb) {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') { cb(); return; }
+    if (navigator.serviceWorker.controller) { cb(); return; }
+    var called = false;
+    function go() {
+      if (called) return;
+      called = true;
+      cb();
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+    setTimeout(go, 600);
+  }
+
+  function startBgPreload(d) {
+    if (!d || !d.groups) return;
+    var pass1 = [], pass2 = [], pass3 = [];
+    for (var gi = 0; gi < d.groups.length; gi++) {
+      var items = d.groups[gi].items || [];
+      for (var pi = 0; pi < items.length; pi++) {
+        var vids = items[pi].vids || [];
+        for (var vi = 0; vi < vids.length; vi++) {
+          var v = vids[vi];
+          if (!v || !v.id) continue;
+          if (v.k === 'img') {
+            var u1 = imgUrl(v.id, 1000, false);
+            var u2 = imgUrl(v.id, 2000, false);
+            if (vi === 0) pass1.push(u1);
+            else pass2.push(u1);
+            pass3.push(u2);
+          } else {
+            var yt = ytThumb(v.id);
+            if (vi === 0) pass1.push(yt);
+            else pass2.push(yt);
+          }
+        }
+      }
+    }
+    waitSWReady(function () {
+      var schedule = window.requestIdleCallback || function (fn) { setTimeout(fn, 200); };
+      schedule(function () {
+        pass1.concat(pass2, pass3).forEach(function (u) { enqueueImg(u, false); });
+      });
+    });
+  }
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
 
   document.addEventListener('contextmenu', function (e) {
     if (e.target && e.target.closest && e.target.closest('.media, .lb, img, video')) {
@@ -504,19 +622,24 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
         im.decoding = 'async';
         im.draggable = false;
         var tried = 0;
-        im.src = 'https://lh3.googleusercontent.com/d/' + v.id + '=w1000';
+        var primarySrc = imgUrl(v.id, 1000, false);
+        im.src = primarySrc;
         im.onerror = function () {
-          if (!tried) { tried = 1; im.src = 'https://drive.google.com/thumbnail?id=' + v.id + '&sz=w1000'; return; }
+          evictSW(im.src);
+          if (!tried) { tried = 1; im.src = imgUrl(v.id, 1000, true); return; }
           m.innerHTML = '<div class="err">이미지를 불러오지 못했습니다. Drive 공유를 링크가 있는 모든 사용자로 설정했는지 확인하세요.</div>';
         };
         m.appendChild(im);
         m.appendChild(makeShield());
-        m.appendChild(makeZoomBtn(function () { if (openLB) openLB(vids, i); }));
+        var zb = makeZoomBtn(function () { if (openLB) openLB(vids, i); });
+        zb.addEventListener('mouseenter', function () { enqueueImg(imgUrl(v.id, 2000, false), true); });
+        zb.addEventListener('focus', function () { enqueueImg(imgUrl(v.id, 2000, false), true); });
+        m.appendChild(zb);
         if (lab) lab.textContent = (i + 1) + ' / ' + vids.length;
         if (cap) cap.textContent = v.t || '';
         return;
       }
-      m.innerHTML = '<button type="button" class="play-btn" aria-label="영상 재생"><img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" draggable="false"><span class="play"></span></button>';
+      m.innerHTML = '<button type="button" class="play-btn" aria-label="영상 재생"><img src="' + ytThumb(v.id) + '" alt="" draggable="false"><span class="play"></span></button>';
       m.querySelector('.play-btn').addEventListener('click', function () {
         var f = document.createElement('iframe');
         f.src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&start=' + (v.start || 0);
@@ -535,10 +658,13 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     if (p) p.addEventListener('click', function () { i = (i + vids.length - 1) % vids.length; show(); });
     if (n) n.addEventListener('click', function () { i = (i + 1) % vids.length; show(); });
     function warm() {
+      var cur = vids[i];
+      if (cur && cur.k === 'img') enqueueImg(imgUrl(cur.id, 2000, false), true);
       if (vids.length < 2) return;
       [(i + 1) % vids.length, (i + vids.length - 1) % vids.length].forEach(function (k) {
         var w = vids[k];
-        new Image().src = w.k === 'img' ? 'https://lh3.googleusercontent.com/d/' + w.id + '=w1000' : 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg';
+        if (!w) return;
+        enqueueImg(w.k === 'img' ? imgUrl(w.id, 1000, false) : ytThumb(w.id), true);
       });
     }
     var io = null;
@@ -773,10 +899,18 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
       if (jb) { e.stopPropagation(); jumpTo(jb.dataset.jump); return; }
       if (e.target === mdl || e.target.closest('.mx')) closeM();
     });
-    var lb = document.getElementById('lb'), lbBox = lb.querySelector('.lb-box'), lbStage = lb.querySelector('.lb-stage'), lbCap = lb.querySelector('.lb-cap'), lbCtrl = lb.querySelector('.lb-ctrl'), lbPg = lb.querySelector('.lb-pg'), lbPrev = lb.querySelector('.lb-prev'), lbNext = lb.querySelector('.lb-next'), lbList = [], lbIdx = 0;
+    var lb = document.getElementById('lb'), lbBox = lb.querySelector('.lb-box'), lbStage = lb.querySelector('.lb-stage'), lbCap = lb.querySelector('.lb-cap'), lbCtrl = lb.querySelector('.lb-ctrl'), lbPg = lb.querySelector('.lb-pg'), lbPrev = lb.querySelector('.lb-prev'), lbNext = lb.querySelector('.lb-next'), lbList = [], lbIdx = 0, lbSeq = 0;
+    function warmLB() {
+      if (lbList.length < 2) return;
+      [(lbIdx + 1) % lbList.length, (lbIdx + lbList.length - 1) % lbList.length].forEach(function (k) {
+        var w = lbList[k];
+        if (w && w.k === 'img') enqueueImg(imgUrl(w.id, 2000, false), true);
+      });
+    }
     function renderLB() {
       var v = lbList[lbIdx];
       if (!v) return;
+      var tok = ++lbSeq;
       lbStage.innerHTML = '';
       if (v.k === 'img') {
         lbStage.className = 'lb-stage is-img';
@@ -786,15 +920,58 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
         im.alt = v.t || '';
         im.decoding = 'async';
         im.draggable = false;
-        var tried = 0;
-        im.src = 'https://lh3.googleusercontent.com/d/' + v.id + '=w2000';
-        im.onerror = function () {
-          if (!tried) { tried = 1; im.src = 'https://drive.google.com/thumbnail?id=' + v.id + '&sz=w2000'; return; }
-          lbStage.innerHTML = '<div class="err">이미지를 불러오지 못했습니다.</div>';
-        };
+        var hiPrimary = imgUrl(v.id, 2000, false);
+        var hiFallback = imgUrl(v.id, 2000, true);
+        var loPrimary = imgUrl(v.id, 1000, false);
+        var loFallback = imgUrl(v.id, 1000, true);
+        var hiReady = imgCache[hiPrimary] && imgCache[hiPrimary].state === 'ready';
+        var sp = null;
+        if (!hiReady) {
+          sp = document.createElement('div');
+          sp.className = 'spin lb-spin';
+          sp.setAttribute('aria-hidden', 'true');
+          lbStage.appendChild(sp);
+        }
+        function clearSpin() {
+          if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+          sp = null;
+        }
+        if (hiReady) {
+          im.src = hiPrimary;
+        } else {
+          var loTried = 0;
+          im.onload = function () { clearSpin(); };
+          im.onerror = function () {
+            evictSW(im.src);
+            if (!loTried) { loTried = 1; im.src = loFallback; return; }
+          };
+          im.src = loPrimary;
+          var hi = new Image();
+          hi.decoding = 'async';
+          var hiTried = 0;
+          hi.onload = function () {
+            imgCache[hi.src] = { img: hi, state: 'ready' };
+            if (tok !== lbSeq) return;
+            im.onload = null;
+            im.onerror = null;
+            im.src = hi.src;
+            clearSpin();
+          };
+          hi.onerror = function () {
+            evictSW(hi.src);
+            if (!hiTried) { hiTried = 1; hi.src = hiFallback; return; }
+            if (tok !== lbSeq) return;
+            clearSpin();
+            if (!im.complete || !im.naturalWidth) {
+              lbStage.innerHTML = '<div class="err">이미지를 불러오지 못했습니다.</div>';
+            }
+          };
+          hi.src = hiPrimary;
+        }
         wrap.appendChild(im);
         wrap.appendChild(makeShield());
         lbStage.appendChild(wrap);
+        warmLB();
       } else {
         lbStage.className = 'lb-stage is-vid';
         var f = document.createElement('iframe');
@@ -909,7 +1086,10 @@ html{overflow-y:scroll;scrollbar-gutter:stable}.top{position:sticky;top:0;left:a
     if (d && d.pal) applyPalette(d.pal);
     if (d && d.p && d.p.name) document.title = d.p.name;
     app.innerHTML = buildHTML(d);
-    if (d) bindEvents(d);
+    if (d) {
+      bindEvents(d);
+      startBgPreload(d);
+    }
   }
 
   function load() {
